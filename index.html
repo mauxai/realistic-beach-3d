@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playa Dorada — Ultra-Realistic 3D Beach</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f7b267'/%3E%3Cpath d='M2 20 Q16 15 30 20 L30 30 L2 30 Z' fill='%23006d77'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+      <div class="loader-card">
+        <div class="spinner"></div>
+        <h2>Playa Dorada 3D</h2>
+        <p>Generating procedural textures, ocean shaders &amp; coastal scene...</p>
+      </div>
+    </div>
+
+    <!-- HUD Overlay -->
+    <div id="hud">
+      <div class="hud-top">
+        <div class="brand-badge">
+          <div class="brand-dot"></div>
+          <div>
+            <h1>Playa Dorada</h1>
+            <span id="mode-label">Explore Mode · Orbit + WASD</span>
+          </div>
+        </div>
+
+        <div class="controls-panel">
+          <div class="control-group">
+            <label>Time of Day</label>
+            <div class="btn-row" id="time-buttons">
+              <button data-time="noon">Noon</button>
+              <button data-time="golden" class="active">Golden Hour</button>
+              <button data-time="sunset">Sunset</button>
+              <button data-time="twilight">Twilight</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Camera</label>
+            <div class="btn-row" id="preset-buttons">
+              <button data-preset="overview" class="active" title="Key 1">1 · Cove</button>
+              <button data-preset="bar" title="Key 2">2 · Tiki Bar</button>
+              <button data-preset="volleyball" title="Key 3">3 · Court</button>
+              <button data-preset="pier" title="Key 4">4 · Pier</button>
+              <button data-preset="shore" title="Key 5">5 · Shore</button>
+            </div>
+          </div>
+
+          <button id="toggle-walk-btn" class="primary-btn" title="Press M to toggle">
+            Walk on Beach (M)
+          </button>
+        </div>
+      </div>
+
+      <!-- Crosshair for Walk Mode -->
+      <div id="crosshair" class="hidden"></div>
+
+      <!-- Bottom Help Bar -->
+      <div class="hud-bottom">
+        <div class="help-pill" id="help-text">
+          <span><strong>Drag</strong> Look/Orbit</span>
+          <span><strong>Scroll</strong> Zoom</span>
+          <span><strong>WASD / Arrows</strong> Move</span>
+          <span><strong>Shift</strong> Sprint</span>
+          <span><strong>M</strong> First-Person Walk</span>
+          <span><strong>1–5</strong> Locations</span>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
