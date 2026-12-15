@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadAllAssets } from './assets.js';
+import { createMultiPassPipeline } from './pipeline.js';
 import { createEnvironment } from './environment.js';
 import { createStructures } from './structures.js';
 import { createProps } from './props.js';
@@ -35,7 +36,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(
   56,
   window.innerWidth / window.innerHeight,
-  0.1,
+  0.2,
   1600
 );
 
@@ -47,8 +48,9 @@ async function init() {
     }
   });
 
-  // 4. Build World
-  const env = createEnvironment(scene, renderer, assets);
+  // 4. Multi-Pass Pipeline & World
+  const pipeline = createMultiPassPipeline(renderer);
+  const env = createEnvironment(scene, renderer, assets, pipeline, camera);
   const structures = createStructures(scene, assets);
   const props = createProps(scene, assets);
   const post = createPostProcessing(renderer, scene, camera);
@@ -98,7 +100,10 @@ async function init() {
   qualityBtn.addEventListener('click', () => {
     const next = post.getQuality() === 'high' ? 'medium' : 'high';
     post.setQuality(next);
+    pipeline.setQuality(next);
     env.setQuality(next);
+    const dpr = next === 'high' ? Math.min(window.devicePixelRatio, 2) : Math.min(window.devicePixelRatio, 1.25);
+    env.ocean.setResolution(window.innerWidth, window.innerHeight, dpr);
     qualityBtn.textContent = next === 'high' ? 'Quality: High' : 'Quality: Med';
     qualityBtn.classList.toggle('active', next === 'high');
   });
@@ -114,9 +119,12 @@ async function init() {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     post.setSize(window.innerWidth, window.innerHeight);
+    pipeline.setSize(window.innerWidth, window.innerHeight);
+    const dpr = post.getQuality() === 'high' ? Math.min(window.devicePixelRatio, 2) : Math.min(window.devicePixelRatio, 1.25);
+    env.ocean.setResolution(window.innerWidth, window.innerHeight, dpr);
   });
 
-  // 7. Animation Loop
+  // 7. Multi-Pass Animation Loop
   const clock = new THREE.Clock();
   let firstFrame = true;
 
@@ -129,6 +137,16 @@ async function init() {
     env.update(elapsed);
     props.update(elapsed, delta, camera.position);
 
+    // Pass 1 (Refraction+Depth) & Pass 2 (Planar Reflection)
+    pipeline.renderPrePasses(
+      renderer,
+      scene,
+      camera,
+      env.ocean.mesh,
+      env.setReflectionEnabled
+    );
+
+    // Pass 3 & 4 (Main Scene + SSAO + Bloom + AgX Output)
     post.render();
 
     if (firstFrame) {

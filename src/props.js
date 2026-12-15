@@ -267,7 +267,7 @@ export function createProps(scene, assets) {
 
   function createRowBoat(x, z, rotY = 0, beached = false) {
     const boat = new THREE.Group();
-    const baseY = beached ? getTerrainHeight(x, z) + 0.12 : 0.04;
+    const baseY = beached ? getTerrainHeight(x, z) + 0.14 : 0.04;
     boat.position.set(x, baseY, z);
     boat.rotation.y = rotY;
     if (beached) {
@@ -275,32 +275,85 @@ export function createProps(scene, assets) {
       boat.rotation.z = 0.08;
     }
 
-    const hullGeo = new THREE.CylinderGeometry(0.95, 0.62, 4.0, 10, 1, false, 0, Math.PI);
+    const bluePaintMat = new THREE.MeshStandardMaterial({
+      color: 0x26547c,
+      roughness: 0.62,
+      side: THREE.DoubleSide,
+    });
+    const whiteTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xe8e4dc,
+      roughness: 0.7,
+    });
+    const motorMat = new THREE.MeshStandardMaterial({
+      color: 0x1e2226,
+      roughness: 0.35,
+      metalness: 0.65,
+    });
+
+    // Outer hull
+    const hullGeo = new THREE.CylinderGeometry(1.0, 0.65, 4.4, 14, 1, false, 0, Math.PI);
     hullGeo.rotateZ(Math.PI / 2);
     hullGeo.rotateY(Math.PI / 2);
-    hullGeo.scale(1.0, 0.62, 1.0);
+    hullGeo.scale(1.0, 0.66, 1.0);
 
-    const hull = new THREE.Mesh(hullGeo, woodMat);
-    hull.position.y = 0.35;
-    hull.castShadow = true;
-    hull.receiveShadow = true;
-    boat.add(hull);
+    const outerHull = new THREE.Mesh(hullGeo, bluePaintMat);
+    outerHull.position.y = 0.36;
+    outerHull.castShadow = true;
+    outerHull.receiveShadow = true;
+    boat.add(outerHull);
 
-    // Bench thwarts
-    for (const bz of [-0.7, 0.55]) {
-      const bench = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.07, 0.32), woodMat);
-      bench.position.set(0, 0.32, bz);
+    // White gunwale rim rails
+    for (const side of [-0.94, 0.94]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 4.35), whiteTrimMat);
+      rail.position.set(side, 0.38, 0);
+      rail.castShadow = true;
+      boat.add(rail);
+    }
+
+    // Transom stern board
+    const stern = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.56, 0.12), whiteTrimMat);
+    stern.position.set(0, 0.14, -2.18);
+    stern.castShadow = true;
+    boat.add(stern);
+
+    // Wooden bench thwarts
+    for (const bz of [-0.95, 0.35, 1.45]) {
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.07, 0.34), woodMat);
+      bench.position.set(0, 0.28, bz);
+      bench.castShadow = true;
       boat.add(bench);
     }
 
+    // Coiled mooring rope on bow
+    const ropeMat = new THREE.MeshStandardMaterial({ color: 0xc2a878, roughness: 0.95 });
+    const ropeCoil = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.045, 8, 16), ropeMat);
+    ropeCoil.rotation.x = Math.PI / 2;
+    ropeCoil.position.set(0.25, 0.35, 1.45);
+    boat.add(ropeCoil);
+
+    // Outboard motor on stern (matching Image 3)
+    const motorCowling = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.38, 0.42), motorMat);
+    motorCowling.position.set(0, 0.55, -2.35);
+    motorCowling.castShadow = true;
+    boat.add(motorCowling);
+
+    const motorShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.65, 8), motorMat);
+    motorShaft.position.set(0, 0.12, -2.35);
+    boat.add(motorShaft);
+
+    const tiller = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.48, 6), motorMat);
+    tiller.rotation.x = Math.PI / 2.3;
+    tiller.position.set(0.1, 0.52, -2.02);
+    boat.add(tiller);
+
     // Oars resting inside
-    for (const ox of [-0.32, 0.32]) {
+    for (const ox of [-0.36, 0.36]) {
       const oar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.025, 0.025, 2.2, 6),
+        new THREE.CylinderGeometry(0.025, 0.025, 2.3, 6),
         woodMat
       );
       oar.rotation.x = Math.PI / 2;
-      oar.position.set(ox, 0.38, -0.1);
+      oar.position.set(ox, 0.34, -0.1);
       boat.add(oar);
     }
 
