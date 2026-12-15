@@ -6,31 +6,38 @@ import {
   createStripedFabricTexture,
 } from './textures.js';
 
-export function createStructures(scene) {
-  const lightWood = createWoodTextures('#a8825b', '#6d4e32', 2, 2);
-  const darkWood = createWoodTextures('#6d4c33', '#3b2516', 2, 2);
-  const weatheredWood = createWoodTextures('#8c7a68', '#524438', 3, 2);
-  const thatchTex = createThatchTexture();
+export function createStructures(scene, assets) {
+  const woodPBR = assets?.pbr?.wood;
+  const thatchPBR = assets?.pbr?.thatch;
+  const fallbackWood = createWoodTextures('#8c7a68', '#524438', 3, 2);
+  const fallbackThatch = createThatchTexture();
 
   const lightWoodMat = new THREE.MeshStandardMaterial({
-    map: lightWood.map,
-    normalMap: lightWood.normalMap,
+    map: woodPBR ? woodPBR.map : fallbackWood.map,
+    normalMap: woodPBR ? woodPBR.normalMap : fallbackWood.normalMap,
+    roughnessMap: woodPBR ? woodPBR.roughnessMap : undefined,
+    color: 0xd9c2a6,
     roughness: 0.82,
   });
   const darkWoodMat = new THREE.MeshStandardMaterial({
-    map: darkWood.map,
-    normalMap: darkWood.normalMap,
+    map: woodPBR ? woodPBR.map : fallbackWood.map,
+    normalMap: woodPBR ? woodPBR.normalMap : fallbackWood.normalMap,
+    roughnessMap: woodPBR ? woodPBR.roughnessMap : undefined,
+    color: 0x7d5c42,
     roughness: 0.78,
   });
   const weatheredMat = new THREE.MeshStandardMaterial({
-    map: weatheredWood.map,
-    normalMap: weatheredWood.normalMap,
+    map: woodPBR ? woodPBR.map : fallbackWood.map,
+    normalMap: woodPBR ? woodPBR.normalMap : fallbackWood.normalMap,
+    roughnessMap: woodPBR ? woodPBR.roughnessMap : undefined,
+    color: 0xa69888,
     roughness: 0.9,
   });
   const thatchMat = new THREE.MeshStandardMaterial({
-    map: thatchTex.map,
-    normalMap: thatchTex.normalMap,
-    normalScale: new THREE.Vector2(1.2, 1.2),
+    map: thatchPBR ? thatchPBR.map : fallbackThatch.map,
+    normalMap: thatchPBR ? thatchPBR.normalMap : fallbackThatch.normalMap,
+    roughnessMap: thatchPBR ? thatchPBR.roughnessMap : undefined,
+    normalScale: new THREE.Vector2(1.4, 1.4),
     roughness: 0.95,
     side: THREE.DoubleSide,
   });
@@ -164,9 +171,10 @@ export function createStructures(scene) {
     bar.add(counterBase);
 
     const counterTopMat = new THREE.MeshStandardMaterial({
-      map: darkWood.map,
-      normalMap: darkWood.normalMap,
-      roughness: 0.25,
+      map: woodPBR ? woodPBR.map : fallbackWood.map,
+      normalMap: woodPBR ? woodPBR.normalMap : fallbackWood.normalMap,
+      color: 0x6b472c,
+      roughness: 0.22,
       metalness: 0.05,
     });
     const counterTop = new THREE.Mesh(
@@ -177,29 +185,27 @@ export function createStructures(scene) {
     counterTop.castShadow = true;
     bar.add(counterTop);
 
-    // 5 Bar Stools
+    // 5 Bar Stools (using CC0 glTF model if available)
     for (let i = 0; i < 5; i++) {
       const sx = -2.1 + i * 1.05;
-      const stool = new THREE.Group();
-      stool.position.set(sx, deckH, 2.25);
-
-      const leg = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.06, 0.14, 0.74, 8),
-        darkWoodMat
-      );
-      leg.position.y = 0.37;
-      leg.castShadow = true;
-      stool.add(leg);
-
-      const seat = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.24, 0.22, 0.08, 14),
-        lightWoodMat
-      );
-      seat.position.y = 0.76;
-      seat.castShadow = true;
-      stool.add(seat);
-
-      bar.add(stool);
+      if (assets?.models?.barChair) {
+        const stool = assets.models.barChair.clone();
+        stool.position.set(sx, deckH + 0.11, 2.25);
+        stool.scale.setScalar(0.95);
+        bar.add(stool);
+      } else {
+        const stool = new THREE.Group();
+        stool.position.set(sx, deckH, 2.25);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 0.74, 8), darkWoodMat);
+        leg.position.y = 0.37;
+        leg.castShadow = true;
+        stool.add(leg);
+        const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.08, 14), lightWoodMat);
+        seat.position.y = 0.76;
+        seat.castShadow = true;
+        stool.add(seat);
+        bar.add(stool);
+      }
     }
 
     // Back Bar Shelf & Bottles

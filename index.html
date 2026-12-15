@@ -15,7 +15,7 @@
       <div class="loader-card">
         <div class="spinner"></div>
         <h2>Playa Dorada 3D</h2>
-        <p>Generating procedural textures, ocean shaders &amp; coastal scene...</p>
+        <p id="loading-progress">Loading HDRI sky, PBR textures &amp; 3D models... 0%</p>
       </div>
     </div>
 
@@ -49,6 +49,14 @@
               <button data-preset="volleyball" title="Key 3">3 · Court</button>
               <button data-preset="pier" title="Key 4">4 · Pier</button>
               <button data-preset="shore" title="Key 5">5 · Shore</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Settings</label>
+            <div class="btn-row">
+              <button id="quality-btn" class="active" title="Toggle High / Medium quality">Quality: High</button>
+              <button id="audio-btn" title="Toggle ocean surf &amp; seagulls">Sound: Off</button>
             </div>
           </div>
 

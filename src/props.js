@@ -1,19 +1,23 @@
 import * as THREE from 'three';
 import { getTerrainHeight, getShoreZ } from './environment.js';
+import { getWaveHeightAt } from './ocean.js';
 import {
   createVolleyballTexture,
   createVolleyballNetTexture,
   createWoodTextures,
 } from './textures.js';
 
-export function createProps(scene) {
+export function createProps(scene, assets) {
   const bobbingBoats = [];
   const interactiveBalls = [];
 
-  const wood = createWoodTextures('#8d6748', '#523824', 2, 1);
+  const woodPBR = assets?.pbr?.wood;
+  const fallbackWood = createWoodTextures('#8d6748', '#523824', 2, 1);
   const woodMat = new THREE.MeshStandardMaterial({
-    map: wood.map,
-    normalMap: wood.normalMap,
+    map: woodPBR ? woodPBR.map : fallbackWood.map,
+    normalMap: woodPBR ? woodPBR.normalMap : fallbackWood.normalMap,
+    roughnessMap: woodPBR ? woodPBR.roughnessMap : undefined,
+    color: 0xb89674,
     roughness: 0.78,
   });
 
@@ -347,11 +351,12 @@ export function createProps(scene) {
   scene.add(fireGroup);
 
   function update(elapsed, delta, playerPos) {
-    // Boat bobbing on ocean swell
+    // Boat bobbing synced with Gerstner ocean waves
     for (const b of bobbingBoats) {
-      b.mesh.position.y = b.baseY + Math.sin(elapsed * 1.3 + b.phase) * b.amp;
-      b.mesh.rotation.z = Math.sin(elapsed * 1.05 + b.phase) * 0.035;
-      b.mesh.rotation.x = Math.cos(elapsed * 0.9 + b.phase) * 0.025;
+      const waveY = getWaveHeightAt(b.mesh.position.x, b.mesh.position.z, elapsed);
+      b.mesh.position.y = b.baseY + waveY * 0.85;
+      b.mesh.rotation.z = Math.sin(elapsed * 1.05 + b.phase) * 0.04;
+      b.mesh.rotation.x = Math.cos(elapsed * 0.9 + b.phase) * 0.03;
     }
 
     // Fire flicker
